@@ -166,7 +166,7 @@ public class Service extends android.app.Service {
         applyScreenState();
         if (!pausedForScreenOff && server == null) {
             Log.e(TAG, "Could not bind port " + PORT + "; stopping the server");
-            Toast.makeText(this, "Could not start the server: port " + PORT + " is in use", Toast.LENGTH_LONG)
+            Toast.makeText(this, getString(R.string.toast_server_port_in_use, PORT), Toast.LENGTH_LONG)
                     .show();
             ServiceState.set(ServiceState.State.STOPPED);
             stopSelf();

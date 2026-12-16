@@ -1,0 +1,87 @@
+<resources>
+    <string name="app_name">Ankiconnect VJ</string>
+
+    <string name="action_settings">设置</string>
+    <string name="action_start_service">启动服务</string>
+    <string name="action_stop_service">停止服务</string>
+    <string name="action_ok">确定</string>
+    <string name="action_cancel">取消</string>
+    <string name="yomitan_urls_header">复制 Yomitan 地址</string>
+    <string name="copy_ankiconnect_url">复制 AnkiConnect 地址</string>
+    <string name="copy_local_audio_url">复制本地音频地址</string>
+    <string name="copy_forvo_url">复制 Forvo 地址</string>
+    <string name="url_copied">已复制：%1$s</string>
+    <string name="service_status_stopped">服务已停止</string>
+    <string name="service_status_starting">正在启动服务…</string>
+    <string name="service_status_running">服务运行中</string>
+    <string name="service_status_stopping">正在停止服务…</string>
+    <string name="server_notification_paused">息屏期间已暂停</string>
+    <string name="settings_overlay_permissions_title">悬浮窗权限</string>
+    <string name="settings_permissions_header">权限</string>
+    <string name="settings_overlay_permissions_summary">允许 Ankiconnect 打开 AnkiDroid 的卡片浏览器。</string>
+    <string name="settings_preferred_storage_header">本地音频设置</string>
+    <string name="settings_other_header">其他</string>
+    <string name="settings_security_header">安全</string>
+    <string name="settings_api_key_title">API 密钥</string>
+    <string name="settings_regenerate_api_key_title">重新生成 API 密钥</string>
+    <string name="settings_regenerate_api_key_summary">用新的随机密钥替换当前密钥。之后需要同步更新客户端。</string>
+    <string name="settings_api_key_regenerated">已生成新的 API 密钥</string>
+    <string name="settings_require_api_key_title">要求 API 密钥</string>
+    <string name="settings_require_api_key_summary">来自其他设备的请求必须携带此密钥。仅在允许网络访问时有效。</string>
+    <string name="settings_require_api_key_loopback_title">本机请求也要求 API 密钥</string>
+    <string name="settings_require_api_key_loopback_summary">对本机应用也要求密钥。请在 Yomitan 的 AnkiConnect 设置中填入，并在本地音频地址后加上 &amp;key=…</string>
+    <string name="settings_start_on_boot_title">开机自启</string>
+    <string name="settings_start_on_boot_summary">设备重启后自动启动服务。</string>
+    <string name="settings_allow_lan_access_title">允许网络访问</string>
+    <string name="settings_allow_lan_access_summary">关闭：仅在本机监听（127.0.0.1）。开启：同一 Wi-Fi 下的其他设备也能访问。修改后服务会自动重新监听。</string>
+    <string name="settings_pause_screen_off_title">息屏时暂停服务</string>
+    <string name="settings_pause_screen_off_summary">息屏时停止监听以节省电量，亮屏后自动恢复。息屏期间发来的请求会失败。</string>
+    <string name="settings_battery_optimization_title">关闭电池优化</string>
+    <string name="settings_battery_optimization_summary_enabled">电池优化已开启。建议关闭，以免服务在后台被暂停或杀死。</string>
+    <string name="settings_battery_optimization_summary_disabled">电池优化已关闭，服务可以在后台持续运行。</string>
+    <string name="settings_import_notifications_disabled">通知已关闭，导入进度和结果将无法显示。导入结束时仍会提示；如需完整显示，请在系统设置中开启通知。</string>
+    <string name="settings_forvo_language_title">Forvo 语言</string>
+    <string name="settings_forvo_language_summary">设置 Forvo 音频使用的语言。</string>
+    <string name="settings_forvo_language_dialog_title">选择语言</string>
+    <string name="settings_import_local_audio_title">导入本地音频数据库</string>
+    <string name="settings_import_local_audio_summary">选择桌面版本地音频插件生成的 android.db。无需 adb 或文件管理器。</string>
+    <string name="settings_import_local_audio_started">已开始导入。可以离开应用，进度会显示在通知中。</string>
+    <string name="settings_local_audio_status_title">本地音频数据库</string>
+    <string name="settings_local_audio_status_missing">尚未导入数据库。</string>
+    <string name="settings_delete_local_audio_title">删除本地音频数据库</string>
+    <string name="settings_delete_local_audio_summary">删除已导入的数据库以释放空间。</string>
+    <string name="settings_delete_local_audio_confirm_title">删除本地音频数据库？</string>
+    <string name="settings_delete_local_audio_confirm_message">已导入的 android.db 将被删除，之后可以重新导入。</string>
+    <string name="dialog_notif_perm_info">本应用通过常驻通知提示服务正在运行。请开启通知权限以查看。</string>
+
+    <string name="toast_server_without_notification">正在尝试在无通知的情况下启动服务…</string>
+    <string name="toast_server_start_failed">无法启动服务：%1$s</string>
+    <string name="toast_server_port_in_use">无法启动服务：端口 %1$d 已被占用</string>
+    <string name="toast_card_added">已添加卡片</string>
+    <string name="toast_card_add_failed">添加卡片失败</string>
+
+    <string name="settings_cors_header">其他站点访问</string>
+    <string name="settings_cors_summary">允许来自外部站点的访问</string>
+    <string name="settings_cors_host_title">CORS 主机</string>
+    <string name="settings_cors_host_dialog_title">输入 CORS 主机</string>
+    <string name="settings_cors_host_dialog_message">输入要允许访问的主机名。</string>
+    <string name="cors_host_hint">例如 http://example.com</string>
+
+    <string name="notification_channel_import">本地音频导入</string>
+    <string name="notification_channel_import_results">本地音频导入结果</string>
+    <string name="import_progress">正在导入本地音频数据库…</string>
+    <string name="import_progress_percent">正在导入本地音频数据库… %1$d%%</string>
+    <string name="import_timeout">本地音频导入超时</string>
+    <string name="import_success">本地音频数据库已导入</string>
+    <string name="import_error_destination">无法创建目标目录</string>
+    <string name="import_error_no_space">可用空间不足：需要约 %1$d MB，当前可用 %2$d MB</string>
+    <string name="import_error_failed">导入失败：%1$s</string>
+    <string name="import_error_cancelled">导入已取消</string>
+    <string name="import_error_replace">无法替换数据库：%1$s</string>
+    <string name="import_error_open">无法打开所选文件</string>
+    <string name="import_error_empty">所选文件为空。</string>
+    <string name="import_error_not_sqlite">所选文件不是 SQLite 数据库。</string>
+    <string name="import_error_read">无法读取导入的文件：%1$s</string>
+    <string name="import_error_tables">数据库缺少本地音频所需的数据表（entries、android）。</string>
+    <string name="import_error_db_open">无法打开数据库：%1$s</string>
+</resources>

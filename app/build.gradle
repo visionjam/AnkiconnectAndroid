@@ -40,8 +40,8 @@ android {
         applicationId "com.visionjam.ankiconnectandroid"
         minSdk 26
         targetSdk 37
-        versionCode (versionCodeOverride != null ? versionCodeOverride.toInteger() : 18)
-        versionName (versionNameOverride != null ? versionNameOverride : "1.18.0-vj.1")
+        versionCode (versionCodeOverride != null ? versionCodeOverride.toInteger() : 19)
+        versionName (versionNameOverride != null ? versionNameOverride : "1.18.0-vj.2")
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 

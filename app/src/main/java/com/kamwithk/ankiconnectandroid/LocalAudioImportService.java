@@ -17,7 +17,6 @@ import androidx.core.app.NotificationCompat;
 import androidx.preference.PreferenceManager;
 import com.kamwithk.ankiconnectandroid.routing.database.LocalAudioImporter;
 import java.util.Arrays;
-import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -47,12 +46,14 @@ public class LocalAudioImportService extends Service {
     public void onCreate() {
         super.onCreate();
         notificationManager = getSystemService(NotificationManager.class);
-        NotificationChannel progressChannel =
-                new NotificationChannel(CHANNEL_ID, "Local audio import", NotificationManager.IMPORTANCE_LOW);
+        NotificationChannel progressChannel = new NotificationChannel(
+                CHANNEL_ID, getString(R.string.notification_channel_import), NotificationManager.IMPORTANCE_LOW);
         // A separate, higher-importance channel for the result. Channel importance cannot be
         // raised after creation, so the result must not share the low-importance progress channel.
         NotificationChannel resultChannel = new NotificationChannel(
-                RESULT_CHANNEL_ID, "Local audio import results", NotificationManager.IMPORTANCE_DEFAULT);
+                RESULT_CHANNEL_ID,
+                getString(R.string.notification_channel_import_results),
+                NotificationManager.IMPORTANCE_DEFAULT);
         notificationManager.createNotificationChannels(Arrays.asList(progressChannel, resultChannel));
     }
 
@@ -74,7 +75,7 @@ public class LocalAudioImportService extends Service {
             return START_NOT_STICKY;
         }
 
-        startForeground(NOTIFICATION_ID, buildProgressNotification("Importing local audio database…", 0, -1));
+        startForeground(NOTIFICATION_ID, buildProgressNotification(getString(R.string.import_progress), 0, -1));
 
         if (worker != null && worker.isAlive()) {
             return START_NOT_STICKY;
@@ -121,8 +122,8 @@ public class LocalAudioImportService extends Service {
         lastProgressUpdate = now;
 
         String text = percent >= 0
-                ? String.format(Locale.US, "Importing local audio database… %d%%", percent)
-                : "Importing local audio database…";
+                ? getString(R.string.import_progress_percent, percent)
+                : getString(R.string.import_progress);
         notificationManager.notify(NOTIFICATION_ID, buildProgressNotification(text, copied, total));
     }
 
@@ -130,7 +131,7 @@ public class LocalAudioImportService extends Service {
     @Override
     public void onTimeout(int startId, int fgsType) {
         cancelled.set(true);
-        showToast("Local audio import timed out");
+        showToast(getString(R.string.import_timeout));
         stopSelf();
     }
 
@@ -142,12 +143,12 @@ public class LocalAudioImportService extends Service {
 
     private Notification buildProgressNotification(String text, long copied, long total) {
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("Ankiconnect Android")
+                .setContentTitle(getString(R.string.app_name))
                 .setContentText(text)
                 .setSmallIcon(R.mipmap.app_launcher)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
-                .addAction(0, "Cancel", cancelPendingIntent());
+                .addAction(0, getString(R.string.action_cancel), cancelPendingIntent());
 
         if (total > 0) {
             builder.setProgress(100, (int) Math.min(100, copied * 100 / total), false);
@@ -159,7 +160,7 @@ public class LocalAudioImportService extends Service {
 
     private Notification buildResultNotification(String message) {
         return new NotificationCompat.Builder(this, RESULT_CHANNEL_ID)
-                .setContentTitle("Ankiconnect Android")
+                .setContentTitle(getString(R.string.app_name))
                 .setContentText(message)
                 .setSmallIcon(R.mipmap.app_launcher)
                 .setAutoCancel(true)

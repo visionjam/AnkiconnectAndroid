@@ -39,14 +39,14 @@ public class MainActivity extends AppCompatActivity {
             MainActivity activity = (MainActivity) getActivity();
             AlertDialog.Builder builder = new AlertDialog.Builder(activity);
             builder.setMessage(R.string.dialog_notif_perm_info)
-                    .setPositiveButton("Ok", new DialogInterface.OnClickListener() {
+                    .setPositiveButton(R.string.action_ok, new DialogInterface.OnClickListener() {
                         public void onClick(DialogInterface dialog, int id) {
                             // ASSUMPTION: NotificationsPermissionDialogFragment is only created
                             // on API level >= 33
                             activity.requestPermissionLauncher.launch(POST_NOTIFICATIONS);
                         }
                     })
-                    .setNegativeButton("Cancel", new DialogInterface.OnClickListener() {
+                    .setNegativeButton(R.string.action_cancel, new DialogInterface.OnClickListener() {
                         public void onClick(DialogInterface dialog, int id) {
                             activity.startServiceWithoutNotifications();
                         }
@@ -83,8 +83,8 @@ public class MainActivity extends AppCompatActivity {
 
         IntegratedAPI.authenticate(this);
 
-        NotificationChannel notificationChannel =
-                new NotificationChannel(CHANNEL_ID, "Ankiconnect Android", NotificationManager.IMPORTANCE_DEFAULT);
+        NotificationChannel notificationChannel = new NotificationChannel(
+                CHANNEL_ID, getString(R.string.app_name), NotificationManager.IMPORTANCE_DEFAULT);
         notificationManager = getSystemService(NotificationManager.class);
         notificationManager.createNotificationChannel(notificationChannel);
 
@@ -93,7 +93,7 @@ public class MainActivity extends AppCompatActivity {
         requestPermissionLauncher =
                 registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
                     if (!isGranted) {
-                        Toast.makeText(this, "Attempting to start server without notification...", Toast.LENGTH_LONG)
+                        Toast.makeText(this, getString(R.string.toast_server_without_notification), Toast.LENGTH_LONG)
                                 .show();
                     }
                     startService();
@@ -188,7 +188,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void startServiceWithoutNotifications() {
-        Toast.makeText(this, "Attempting to start server without notification...", Toast.LENGTH_LONG)
+        Toast.makeText(this, getString(R.string.toast_server_without_notification), Toast.LENGTH_LONG)
                 .show();
         startService();
     }
@@ -200,7 +200,7 @@ public class MainActivity extends AppCompatActivity {
             ContextCompat.startForegroundService(this, serviceIntent);
         } catch (RuntimeException e) {
             ServiceState.set(ServiceState.State.STOPPED);
-            Toast.makeText(this, "Could not start the server: " + e.getMessage(), Toast.LENGTH_LONG)
+            Toast.makeText(this, getString(R.string.toast_server_start_failed, e.getMessage()), Toast.LENGTH_LONG)
                     .show();
         }
     }

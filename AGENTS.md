@@ -8,7 +8,7 @@ Personal vendor fork of [KamWithK/AnkiconnectAndroid](https://github.com/KamWith
   package/namespace is still `com.kamwithk.ankiconnectandroid`.** Intentional; don't "fix" it.
   Components (adb, the FileProvider authority, the local-audio dir) use the applicationId;
   classes/imports use `com.kamwithk...`.
-- `versionName` is `1.18.0-vj.1`, `versionCode` 18. It coexists with Lolle's package
+- `versionName` is `1.18.0-vj.2`, `versionCode` 19. It coexists with Lolle's package
   `com.lolle2000la.ankiconnectandroid`; only one app may bind port 8765 at a time.
 - `${applicationId}` is the FileProvider authority and `BuildConfig.APPLICATION_ID` is the
   local-audio path; both update automatically. Changing the id again breaks update continuity.

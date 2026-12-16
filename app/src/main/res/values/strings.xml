@@ -4,6 +4,8 @@
     <string name="action_settings">Settings</string>
     <string name="action_start_service">Start Service</string>
     <string name="action_stop_service">Stop Service</string>
+    <string name="action_ok">Ok</string>
+    <string name="action_cancel">Cancel</string>
     <string name="yomitan_urls_header">Copy a Yomitan URL</string>
     <string name="copy_ankiconnect_url">Copy AnkiConnect URL</string>
     <string name="copy_local_audio_url">Copy local audio URL</string>
@@ -51,4 +53,35 @@
     <string name="settings_delete_local_audio_confirm_title">Delete local audio database?</string>
     <string name="settings_delete_local_audio_confirm_message">The imported android.db will be deleted. You can import it again later.</string>
     <string name="dialog_notif_perm_info">This app uses a persistent notification to inform you that the server is running. Please enable notifications to see this.</string>
+
+    <string name="toast_server_without_notification">Attempting to start server without notification…</string>
+    <string name="toast_server_start_failed">Could not start the server: %1$s</string>
+    <string name="toast_server_port_in_use">Could not start the server: port %1$d is in use</string>
+    <string name="toast_card_added">Card added</string>
+    <string name="toast_card_add_failed">Failed to add card</string>
+
+    <string name="settings_cors_header">Access from other sites</string>
+    <string name="settings_cors_summary">Allow access from an external site</string>
+    <string name="settings_cors_host_title">CORS Host</string>
+    <string name="settings_cors_host_dialog_title">Enter CORS Host</string>
+    <string name="settings_cors_host_dialog_message">Enter the hostname you want to allow access from.</string>
+    <string name="cors_host_hint">e.g. http://example.com</string>
+
+    <string name="notification_channel_import">Local audio import</string>
+    <string name="notification_channel_import_results">Local audio import results</string>
+    <string name="import_progress">Importing local audio database…</string>
+    <string name="import_progress_percent">Importing local audio database… %1$d%%</string>
+    <string name="import_timeout">Local audio import timed out</string>
+    <string name="import_success">Imported local audio database</string>
+    <string name="import_error_destination">Cannot create destination directory</string>
+    <string name="import_error_no_space">Not enough free space: need about %1$d MB, have %2$d MB</string>
+    <string name="import_error_failed">Import failed: %1$s</string>
+    <string name="import_error_cancelled">Import cancelled</string>
+    <string name="import_error_replace">Could not replace database: %1$s</string>
+    <string name="import_error_open">Could not open the selected file</string>
+    <string name="import_error_empty">The selected file is empty.</string>
+    <string name="import_error_not_sqlite">The selected file is not a SQLite database.</string>
+    <string name="import_error_read">Could not read the imported file: %1$s</string>
+    <string name="import_error_tables">The database is missing the local audio tables (entries, android).</string>
+    <string name="import_error_db_open">The database could not be opened: %1$s</string>
 </resources>

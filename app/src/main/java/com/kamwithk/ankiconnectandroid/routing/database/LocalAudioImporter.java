@@ -7,6 +7,7 @@ import android.database.sqlite.SQLiteDatabase;
 import android.net.Uri;
 import android.provider.OpenableColumns;
 import android.util.Log;
+import com.kamwithk.ankiconnectandroid.R;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.File;
@@ -17,7 +18,6 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
-import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -65,7 +65,7 @@ public final class LocalAudioImporter {
         File target = getDatabaseFile(context);
         File parent = target.getParentFile();
         if (parent == null || (!parent.exists() && !parent.mkdirs())) {
-            return new Result(false, "Cannot create destination directory", target);
+            return new Result(false, context.getString(R.string.import_error_destination), target);
         }
 
         File part = new File(parent, LocalAudioDatabase.DB_NAME + ".part");
@@ -76,9 +76,8 @@ public final class LocalAudioImporter {
         if (total > 0 && available < total + MIN_FREE_MARGIN) {
             return new Result(
                     false,
-                    String.format(
-                            Locale.US,
-                            "Not enough free space: need about %d MB, have %d MB",
+                    context.getString(
+                            R.string.import_error_no_space,
                             (total + MIN_FREE_MARGIN) / (1024 * 1024),
                             available / (1024 * 1024)),
                     target);
@@ -89,15 +88,15 @@ public final class LocalAudioImporter {
         } catch (IOException e) {
             Log.w(TAG, "Local audio import failed", e);
             deleteQuietly(part);
-            return new Result(false, "Import failed: " + e.getMessage(), target);
+            return new Result(false, context.getString(R.string.import_error_failed, e.getMessage()), target);
         }
 
         if (cancelled != null && cancelled.get()) {
             deleteQuietly(part);
-            return new Result(false, "Import cancelled", target);
+            return new Result(false, context.getString(R.string.import_error_cancelled), target);
         }
 
-        String validationError = validate(part);
+        String validationError = validate(context, part);
         if (validationError != null) {
             deleteQuietly(part);
             return new Result(false, validationError, target);
@@ -108,10 +107,10 @@ public final class LocalAudioImporter {
         } catch (IOException e) {
             Log.w(TAG, "Could not replace local audio database", e);
             deleteQuietly(part);
-            return new Result(false, "Could not replace database: " + e.getMessage(), target);
+            return new Result(false, context.getString(R.string.import_error_replace, e.getMessage()), target);
         }
 
-        return new Result(true, "Imported local audio database", target);
+        return new Result(true, context.getString(R.string.import_success), target);
     }
 
     /** Deletes the served database and its sidecars. */
@@ -130,7 +129,7 @@ public final class LocalAudioImporter {
 
         InputStream rawInput = context.getContentResolver().openInputStream(uri);
         if (rawInput == null) {
-            throw new IOException("Could not open the selected file");
+            throw new IOException(context.getString(R.string.import_error_open));
         }
 
         try (InputStream in = new BufferedInputStream(rawInput);
@@ -157,29 +156,29 @@ public final class LocalAudioImporter {
     }
 
     /** Returns null when valid, otherwise a user-facing error message. */
-    private static String validate(File part) {
+    private static String validate(Context context, File part) {
         if (!part.isFile() || part.length() == 0) {
-            return "The selected file is empty.";
+            return context.getString(R.string.import_error_empty);
         }
 
         byte[] header = new byte[SQLITE_MAGIC.length];
         try (InputStream in = new FileInputStream(part)) {
             int read = in.read(header);
             if (read < SQLITE_MAGIC.length || !java.util.Arrays.equals(header, SQLITE_MAGIC)) {
-                return "The selected file is not a SQLite database.";
+                return context.getString(R.string.import_error_not_sqlite);
             }
         } catch (IOException e) {
-            return "Could not read the imported file: " + e.getMessage();
+            return context.getString(R.string.import_error_read, e.getMessage());
         }
 
         SQLiteDatabase db = null;
         try {
             db = SQLiteDatabase.openDatabase(part.getAbsolutePath(), null, SQLiteDatabase.OPEN_READONLY);
             if (!tableExists(db, "entries") || !tableExists(db, "android")) {
-                return "The database is missing the local audio tables (entries, android).";
+                return context.getString(R.string.import_error_tables);
             }
         } catch (Exception e) {
-            return "The database could not be opened: " + e.getMessage();
+            return context.getString(R.string.import_error_db_open, e.getMessage());
         } finally {
             if (db != null) {
                 db.close();

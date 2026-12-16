@@ -17,6 +17,7 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import com.ichi2.anki.FlashCardsContract;
 import com.ichi2.anki.api.AddContentApi;
+import com.kamwithk.ankiconnectandroid.R;
 import com.kamwithk.ankiconnectandroid.request_parsers.MediaRequest;
 import com.kamwithk.ankiconnectandroid.request_parsers.NoteRequest;
 import java.io.IOException;
@@ -240,13 +241,14 @@ public class IntegratedAPI {
         Long note_id = noteAPI.addNote(data, deck_id, model_id, tags);
 
         if (note_id != null) {
-            new Handler(Looper.getMainLooper()).post(() -> Toast.makeText(context, "Card added", Toast.LENGTH_SHORT)
+            new Handler(Looper.getMainLooper()).post(() -> Toast.makeText(
+                            context, context.getString(R.string.toast_card_added), Toast.LENGTH_SHORT)
                     .show());
             return note_id;
         } else {
-            new Handler(Looper.getMainLooper())
-                    .post(() -> Toast.makeText(context, "Failed to add card", Toast.LENGTH_SHORT)
-                            .show());
+            new Handler(Looper.getMainLooper()).post(() -> Toast.makeText(
+                            context, context.getString(R.string.toast_card_add_failed), Toast.LENGTH_SHORT)
+                    .show());
             throw new Exception("Couldn't add note");
         }
     }

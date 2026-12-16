@@ -13,16 +13,16 @@
     </PreferenceCategory>
 
     <PreferenceCategory
-            android:title="Access from other sites"
-            app:summary="Allow access from an external site"
+            android:title="@string/settings_cors_header"
+            app:summary="@string/settings_cors_summary"
             app:iconSpaceReserved="false">
 
         <EditTextPreference
                 app:iconSpaceReserved="false"
-                app:dialogMessage="Enter the hostname you want to allow access from."
-                app:dialogTitle="Enter CORS Host"
+                app:dialogMessage="@string/settings_cors_host_dialog_message"
+                app:dialogTitle="@string/settings_cors_host_dialog_title"
                 app:key="cors_host"
-                app:title="CORS Host"
+                app:title="@string/settings_cors_host_title"
                 app:useSimpleSummaryProvider="true" />
 
     </PreferenceCategory>

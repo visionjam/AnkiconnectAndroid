@@ -171,7 +171,8 @@ public class SettingsActivity extends AppCompatActivity {
 
             EditTextPreference corsHostPreference = findPreference("cors_hostname");
             if (corsHostPreference != null) {
-                corsHostPreference.setOnBindEditTextListener(editText -> editText.setHint("e.g. http://example.com"));
+                corsHostPreference.setOnBindEditTextListener(
+                        editText -> editText.setHint(getString(R.string.cors_host_hint)));
             }
 
             preference = findPreference("disable_battery_optimization");

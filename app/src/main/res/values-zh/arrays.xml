@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="forvo_language_entries">
+        <item>阿拉伯语 (ar)</item>
+        <item>德语 (de)</item>
+        <item>英语 (en)</item>
+        <item>西班牙语 (es)</item>
+        <item>法语 (fr)</item>
+        <item>古希腊语 (grc)</item>
+        <item>匈牙利语 (hu)</item>
+        <item>意大利语 (it)</item>
+        <item>日语 (ja)</item>
+        <item>韩语 (ko)</item>
+        <item>荷兰语 (nl)</item>
+        <item>波兰语 (pl)</item>
+        <item>葡萄牙语 (pt)</item>
+        <item>俄语 (ru)</item>
+        <item>瑞典语 (sv)</item>
+        <item>土耳其语 (tr)</item>
+        <item>鞑靼语 (tt)</item>
+        <item>乌克兰语 (uk)</item>
+        <item>粤语 (yue)</item>
+        <item>普通话 (zh)</item>
+    </string-array>
+</resources>

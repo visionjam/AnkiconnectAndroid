@@ -42,14 +42,15 @@
                 android:id="@+id/text_message"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Ankiconnect Android" />
+                android:text="@string/app_name" />
 
             <Button
                 android:id="@+id/start_service_button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:onClick="startServiceBtn"
-                android:text="@string/action_start_service" />
+                android:text="@string/action_start_service"
+                android:textAllCaps="false" />
 
             <Button
                 android:id="@+id/stop_service_button"
@@ -57,6 +58,7 @@
                 android:layout_height="wrap_content"
                 android:onClick="stopServiceBtn"
                 android:text="@string/action_stop_service"
+                android:textAllCaps="false"
                 android:visibility="gone" />
 
             <ProgressBar
@@ -93,21 +95,24 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:onClick="copyAnkiConnectUrlBtn"
-                android:text="@string/copy_ankiconnect_url" />
+                android:text="@string/copy_ankiconnect_url"
+                android:textAllCaps="false" />
 
             <Button
                 android:id="@+id/copy_local_audio_url_button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:onClick="copyLocalAudioUrlBtn"
-                android:text="@string/copy_local_audio_url" />
+                android:text="@string/copy_local_audio_url"
+                android:textAllCaps="false" />
 
             <Button
                 android:id="@+id/copy_forvo_url_button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:onClick="copyForvoUrlBtn"
-                android:text="@string/copy_forvo_url" />
+                android:text="@string/copy_forvo_url"
+                android:textAllCaps="false" />
 
         </LinearLayout>
     </ScrollView>
