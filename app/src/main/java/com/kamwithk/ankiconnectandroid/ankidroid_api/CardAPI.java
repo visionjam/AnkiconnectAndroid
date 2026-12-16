@@ -122,7 +122,11 @@ public class CardAPI {
 
             String deckName = deckNames.get(row.deckId);
             if (deckName == null) {
-                deckName = api.getDeckName(row.deckId);
+                try {
+                    deckName = api.getDeckName(row.deckId);
+                } catch (Exception e) {
+                    deckName = null;
+                }
                 deckNames.put(row.deckId, deckName);
             }
 
