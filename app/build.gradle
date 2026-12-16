@@ -34,13 +34,14 @@ android {
     compileSdk 37
 
     defaultConfig {
-        // Distinct from the upstream com.kamwithk.ankiconnectandroid so this fork
-        // can be installed side by side and updated independently.
-        applicationId "com.lolle2000la.ankiconnectandroid"
+        // Personal build: distinct from both upstream com.kamwithk.ankiconnectandroid and
+        // Lolle's com.lolle2000la.ankiconnectandroid, so it can be installed side by side
+        // (only one of them may own port 8765 at a time).
+        applicationId "com.visionjam.ankiconnectandroid"
         minSdk 26
         targetSdk 37
-        versionCode (versionCodeOverride != null ? versionCodeOverride.toInteger() : 15)
-        versionName (versionNameOverride != null ? versionNameOverride : "1.15")
+        versionCode (versionCodeOverride != null ? versionCodeOverride.toInteger() : 18)
+        versionName (versionNameOverride != null ? versionNameOverride : "1.18.0-vj.1")
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 

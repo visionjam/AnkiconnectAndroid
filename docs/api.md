@@ -79,6 +79,37 @@ discover whether a key is required before it has one.
 * See: [Anki-Connect `modelFieldNames`](https://git.sr.ht/~foosoft/anki-connect#codemodelfieldnamescode)
 * Used by Yomichan
 
+### `modelStyling`
+* See: [Anki-Connect `modelStyling`](https://git.sr.ht/~foosoft/anki-connect#codemodelstylingcode)
+* Reads `params.modelName` and returns `{"css": "..."}` from AnkiDroid's note type (`models/<mid>`).
+* Added by this custom build; upstream Lolle 1.17.5 does not implement it.
+
+### `updateModelStyling`
+* See: [Anki-Connect `updateModelStyling`](https://git.sr.ht/~foosoft/anki-connect#codeupdatemodelstylingcode)
+* Takes `params.model = {name, css}` and writes only the `CSS` column of the note type.
+  AnkiDroid rejects any other column on this route (notably `FIELD_NAMES`).
+* **Note types are schema data**: the first AnkiWeb sync after a change asks for a one-way
+  (full) upload. Batch style edits instead of changing them repeatedly.
+
+### `modelTemplates`
+* See: [Anki-Connect `modelTemplates`](https://git.sr.ht/~foosoft/anki-connect#codemodeltemplatescode)
+* Returns `{"<template name>": {"Front": "...", "Back": "..."}}` from
+  `models/<mid>/templates`.
+
+### `updateModelTemplates`
+* See: [Anki-Connect `updateModelTemplates`](https://git.sr.ht/~foosoft/anki-connect#codeupdatemodeltemplatescode)
+* Takes `params.model = {name, templates: {"Card 1": {Front, Back}}}`. AnkiDroid refuses bulk
+  template updates and refuses `MODEL_ID`/`ORD` in the values, so each template is written
+  individually through `models/<mid>/templates/<ord>` with only the format columns.
+* Same full-sync caveat as `updateModelStyling`.
+
+### `createModel`
+* See: [Anki-Connect `createModel`](https://git.sr.ht/~foosoft/anki-connect#codecreatemodelcode)
+* Supports `modelName`, `inOrderFields`, `css` and `cardTemplates` (`Name`/`Front`/`Back`).
+  Returns the new model ID.
+* **`isCloze` is rejected**: AnkiDroid's `addNewCustomModel` cannot create cloze note types, and
+  silently creating a normal model would be worse than an error.
+
 <br>
 
 ## Note Actions
@@ -132,27 +163,80 @@ discover whether a key is required before it has one.
 * See: [Anki-Connect `updateNoteFields`](https://git.sr.ht/~foosoft/anki-connect#codeupdatenotefieldscode)
 * See [addNote](#addnote) for supported media actions.
 
+### `getTags`
+* See: [Anki-Connect `getTags`](https://git.sr.ht/~foosoft/anki-connect#codegettagscode)
+* Returns every distinct tag in the collection, sorted.
+
+### `addTags`
+* See: [Anki-Connect `addTags`](https://git.sr.ht/~foosoft/anki-connect#codeaddtagscode)
+* Takes `params.notes` (note IDs) and `params.tags` (space-separated string; an array is accepted
+  too). Existing tags are kept; the result is the set union.
+
+### `removeTags`
+* See: [Anki-Connect `removeTags`](https://git.sr.ht/~foosoft/anki-connect#coderemovetagscode)
+* Same parameters as `addTags`; removes only the requested tags.
+
+### `deleteNotes`
+* See: [Anki-Connect `deleteNotes`](https://git.sr.ht/~foosoft/anki-connect#codedeletenotescode)
+* Takes `params.notes` (note IDs). AnkiDroid removes the notes and their cards for real
+  (`col.removeNotes`), not just from a deck.
+* A note ID that does not exist raises `note was not found: <id>` instead of silently succeeding.
+
 <br>
 
 ## Card Actions
 
 ### `findCards`
 * See: [Anki-Connect `findCards`](https://git.sr.ht/~foosoft/anki-connect#codefindcardscode)
-* AnkiDroid does not expose real card IDs to third-party apps, so card IDs are synthesised from the
-    note ID and card ordinal. They are only meaningful within AnkiConnect Android (for example, to
-    pass to `suspend`).
-* The query is evaluated against notes, so card-only searches may behave differently than on desktop Anki.
+* **Returns real card IDs** (AnkiDroid's `cards` route exposes `col.findCards(query)`), so the IDs
+  can be passed to `cardsInfo`, `changeDeck`, `suspend` and `areSuspended`.
+* The query uses Anki search syntax, not SQL. `deck:current`, `is:new`, `tag:*` and `nid:` work;
+  searching by deck name (`deck:Foo`) does not on AnkiDroid.
+* AnkiDroid renders every matching card even when only the ID is requested, so a very broad query
+  (for example the whole collection) is slower than on desktop.
 * Used by Yomitan (with the "Suspend new cards" setting)
 
 ### `cardsInfo`
 * See: [Anki-Connect `cardsInfo`](https://git.sr.ht/~foosoft/anki-connect#codecardsinfocode)
-* Always returns an empty list, because AnkiDroid cannot provide the card data this action requires.
+* Returns real scheduling data: `cardId`, `note`, `ord`, `fieldOrder`, `fields`, `question`,
+  `answer`, `modelName`, `deckName`, `css`, `factor`, `interval`, `type`, `queue`, `due`, `reps`,
+  `lapses` and `left`.
+* `mod` is always `0`: AnkiDroid's card route does not expose the card modification time.
+* Unknown card IDs are skipped rather than failing the whole call.
 * Used by Yomitan
 
 ### `suspend`
 * See: [Anki-Connect `suspend`](https://git.sr.ht/~foosoft/anki-connect#codesuspendcode)
-* Accepts the synthesised card IDs returned by `findCards`.
+* Accepts the real card IDs returned by `findCards`; resolves each card's note/ordinal and writes
+  `SUSPEND=1` through the `schedule` route.
 * Used by Yomitan (with the "Suspend new cards" setting)
+
+### `areSuspended`
+* See: [Anki-Connect `areSuspended`](https://git.sr.ht/~foosoft/anki-connect#codearesuspendedcode)
+* Returns one boolean per card (`true` when the card's queue is `-1`).
+* Added so clients that check suspension before calling `suspend` (for example the AnkiMCP
+  `suspend` tool) work instead of failing on an unsupported action.
+
+### `changeDeck`
+* See: [Anki-Connect `changeDeck`](https://git.sr.ht/~foosoft/anki-connect#codechangedeckcode)
+* Takes `params.cards` and `params.deck`. AnkiDroid only allows card updates of `DECK_ID` and
+  `FLAGS`, and refuses filtered decks.
+
+<br>
+
+## Deck Actions
+
+### `deckStats`
+* See: [Anki-Connect `deckStats`](https://git.sr.ht/~foosoft/anki-connect#codedeckstatscode)
+* Returns `deck_id`, `name`, `new_count`, `learn_count`, `review_count` and `total_in_deck`.
+* Counts come from AnkiDroid's `deck_count` array, which the provider emits in the order
+  `[learning, review, new]` and which includes subdecks (like the deck picker).
+* `total_in_deck` uses the `deck:"<name>"` search; if AnkiDroid returns nothing for that query the
+  value falls back to the sum of the three due counts.
+
+### `createDeck`
+* See: [Anki-Connect `createDeck`](https://git.sr.ht/~foosoft/anki-connect#codecreatedeckcode)
+* Takes `params.deck` and returns the new deck ID. Duplicate or invalid names raise an error.
 
 <br>
 

@@ -1,6 +1,7 @@
 package com.kamwithk.ankiconnectandroid.ankidroid_api;
 
 import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.net.Uri;
@@ -22,6 +23,7 @@ public class NoteAPI {
         FlashCardsContract.Note.TAGS,
         FlashCardsContract.Note.FLDS
     };
+    private static final String[] NOTE_TAGS_PROJECTION = {FlashCardsContract.Note.TAGS};
 
     public NoteAPI(Context context) {
         this.context = context;
@@ -98,6 +100,77 @@ public class NoteAPI {
         } finally {
             cursor.close();
         }
+    }
+
+    /**
+     * Reads a note's tags as the single space-separated string AnkiDroid stores.
+     *
+     * @throws Exception when the note does not exist
+     */
+    public String getNoteTags(long note_id) throws Exception {
+        try (Cursor cursor = resolver.query(noteUri(note_id), NOTE_TAGS_PROJECTION, null, null, null)) {
+            if (cursor == null || !cursor.moveToFirst()) {
+                throw new Exception("note was not found: " + note_id);
+            }
+            String tags = cursor.getString(0);
+            return tags == null ? "" : tags;
+        }
+    }
+
+    /**
+     * Replaces a note's tags. The provider only accepts {@code FLDS} and {@code TAGS} on note
+     * updates, so this writes exactly one column.
+     */
+    public void updateNoteTags(long note_id, String tags) throws Exception {
+        ContentValues values = new ContentValues();
+        values.put(FlashCardsContract.Note.TAGS, tags);
+
+        int updated = resolver.update(noteUri(note_id), values, null, null);
+        if (updated <= 0) {
+            throw new Exception("note was not found: " + note_id);
+        }
+    }
+
+    /** Adds tags to each note, keeping the existing ones. */
+    public void addTags(ArrayList<Long> noteIds, String tags) throws Exception {
+        for (long noteId : noteIds) {
+            updateNoteTags(noteId, TagUtils.mergeTags(getNoteTags(noteId), tags));
+        }
+    }
+
+    /** Removes the given tags from each note; other tags are left untouched. */
+    public void removeTags(ArrayList<Long> noteIds, String tags) throws Exception {
+        for (long noteId : noteIds) {
+            updateNoteTags(noteId, TagUtils.subtractTags(getNoteTags(noteId), tags));
+        }
+    }
+
+    /** Returns every distinct tag in the collection, sorted. */
+    public ArrayList<String> getTags() {
+        ArrayList<String> tagStrings = new ArrayList<>();
+        try (Cursor cursor =
+                resolver.query(FlashCardsContract.Note.CONTENT_URI, NOTE_TAGS_PROJECTION, null, null, null)) {
+            if (cursor != null) {
+                while (cursor.moveToNext()) {
+                    tagStrings.add(cursor.getString(0));
+                }
+            }
+        }
+        return new ArrayList<>(TagUtils.collectSorted(tagStrings));
+    }
+
+    /** Deletes notes (and their cards). AnkiDroid removes them for real, not just from a deck. */
+    public void deleteNotes(ArrayList<Long> noteIds) throws Exception {
+        for (long noteId : noteIds) {
+            int deleted = resolver.delete(noteUri(noteId), null, null);
+            if (deleted <= 0) {
+                throw new Exception("note was not found: " + noteId);
+            }
+        }
+    }
+
+    private static Uri noteUri(long noteId) {
+        return Uri.withAppendedPath(FlashCardsContract.Note.CONTENT_URI, Long.toString(noteId));
     }
 
     public ArrayList<Long> findNotes(String query) {

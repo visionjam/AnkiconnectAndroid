@@ -4,10 +4,12 @@ Personal vendor fork of [KamWithK/AnkiconnectAndroid](https://github.com/KamWith
 (upstream is effectively unmaintained). Remote: `Lolle2000la/AnkiconnectAndroid`.
 
 ## Identity (easy to get wrong)
-- **`applicationId` is `com.lolle2000la.ankiconnectandroid`, but the Java package/namespace is
-  still `com.kamwithk.ankiconnectandroid`.** Intentional; don't "fix" it. Components (adb, the
-  FileProvider authority, the local-audio dir) use the applicationId; classes/imports use
-  `com.kamwithk...`.
+- **`applicationId` is `com.visionjam.ankiconnectandroid` (personal build), but the Java
+  package/namespace is still `com.kamwithk.ankiconnectandroid`.** Intentional; don't "fix" it.
+  Components (adb, the FileProvider authority, the local-audio dir) use the applicationId;
+  classes/imports use `com.kamwithk...`.
+- `versionName` is `1.18.0-vj.1`, `versionCode` 18. It coexists with Lolle's package
+  `com.lolle2000la.ankiconnectandroid`; only one app may bind port 8765 at a time.
 - `${applicationId}` is the FileProvider authority and `BuildConfig.APPLICATION_ID` is the
   local-audio path; both update automatically. Changing the id again breaks update continuity.
 
@@ -107,9 +109,12 @@ Non-obvious wiring:
   `BootReceiver`, `FileProvider` authority `${applicationId}`.
 
 ## Gotchas (hard-earned)
-- **AnkiDroid exposes no real card IDs.** `findCards` synthesises `(noteId << 10) | ord` (`CardAPI`);
-  `cardsInfo` returns `[]`; `suspend` resolves the synthesised IDs via the `ReviewInfo` schedule URI.
-  Keep encode/decode and `suspend` in sync.
+- **AnkiDroid *does* expose real card IDs through the `cards` route.** `findCards` queries
+  `Card.CONTENT_URI` with Anki search syntax and returns real IDs; `cardsInfo` reads
+  `cards/<id>`; `changeDeck`/`suspend` resolve `(noteId, ord)` via the card row. (Lolle's old
+  comment claiming otherwise was true only for older AnkiDroid versions.) The provider still
+  renders each card for the `cards` route even when only `_id` is projected, so broad queries
+  are slow.
 - **`guiBrowse` must search all decks.** AnkiDroid's `anki://x-callback-url/browser` deep link
   hardcodes `allDecks=false` (scopes to the last selected deck), so notes in other decks look
   missing. We launch `com.ichi2.anki.CardBrowser` directly with extras `search_query` +
@@ -143,8 +148,8 @@ Non-obvious wiring:
 - `app/src/test/**` (Robolectric + plain JUnit) is the real suite; `app/src/androidTest/**` is only
   the template `ExampleInstrumentedTest`, so skipping `connectedAndroidTest` is expected.
 - Robolectric coverage: `LocalAudioDatabaseTest` (singleton), `LocalAudioImporterTest`
-  (validate/swap/cancel/delete), `UtilityTest`, `CardIdEncodingTest`, `ParserTest`.
-  Plain JUnit: `ServiceStateTest`, `ExampleUnitTest`.
+  (validate/swap/cancel/delete), `UtilityTest`, `ParserTest`.
+  Plain JUnit: `ServiceStateTest`, `ExampleUnitTest`, `TagUtilsTest`.
 
 ## Release
 - `git tag -s vX.Y.Z -m "..." && git push origin vX.Y.Z` → `.github/workflows/release.yml` builds a

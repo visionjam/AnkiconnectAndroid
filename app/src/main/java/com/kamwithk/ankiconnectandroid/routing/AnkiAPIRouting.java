@@ -16,6 +16,7 @@ import com.kamwithk.ankiconnectandroid.ankidroid_api.ModelAPI;
 import com.kamwithk.ankiconnectandroid.request_parsers.MediaRequest;
 import com.kamwithk.ankiconnectandroid.request_parsers.NoteRequest;
 import com.kamwithk.ankiconnectandroid.request_parsers.Parser;
+import com.kamwithk.ankiconnectandroid.request_parsers.TemplateRequest;
 import fi.iki.elonen.NanoHTTPD;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -56,6 +57,16 @@ public class AnkiAPIRouting {
                 return modelNamesAndIds();
             case "modelFieldNames":
                 return modelFieldNames(raw_json);
+            case "modelStyling":
+                return modelStyling(raw_json);
+            case "updateModelStyling":
+                return updateModelStyling(raw_json);
+            case "modelTemplates":
+                return modelTemplates(raw_json);
+            case "updateModelTemplates":
+                return updateModelTemplates(raw_json);
+            case "createModel":
+                return createModel(raw_json);
             case "findNotes":
                 return findNotes(raw_json);
             case "guiBrowse":
@@ -72,12 +83,28 @@ public class AnkiAPIRouting {
                 return storeMediaFile(raw_json);
             case "notesInfo":
                 return notesInfo(raw_json);
+            case "getTags":
+                return getTags();
+            case "addTags":
+                return addTags(raw_json);
+            case "removeTags":
+                return removeTags(raw_json);
+            case "deleteNotes":
+                return deleteNotes(raw_json);
+            case "deckStats":
+                return deckStats(raw_json);
+            case "createDeck":
+                return createDeck(raw_json);
             case "findCards":
                 return findCards(raw_json);
             case "cardsInfo":
                 return cardsInfo(raw_json);
             case "suspend":
                 return suspend(raw_json);
+            case "areSuspended":
+                return areSuspended(raw_json);
+            case "changeDeck":
+                return changeDeck(raw_json);
             case "multi":
                 JsonArray actions = Parser.getMultiActions(raw_json);
                 JsonArray results = new JsonArray();
@@ -192,6 +219,76 @@ public class AnkiAPIRouting {
         }
     }
 
+    private String modelStyling(JsonObject raw_json) throws Exception {
+        long modelId = requireModelId(Parser.getModelNameFromParam(raw_json));
+
+        JsonObject result = new JsonObject();
+        result.addProperty("css", modelAPI.modelStyling(modelId));
+        return Parser.gson.toJson(result);
+    }
+
+    private String updateModelStyling(JsonObject raw_json) throws Exception {
+        String modelName = Parser.getModelNameFromModelParam(raw_json);
+        String css = Parser.getModelCss(raw_json);
+        if (css == null) {
+            throw new Exception("updateModelStyling: model.css is required");
+        }
+
+        modelAPI.updateModelStyling(requireModelId(modelName), css);
+        return "null";
+    }
+
+    private String modelTemplates(JsonObject raw_json) throws Exception {
+        long modelId = requireModelId(Parser.getModelNameFromParam(raw_json));
+
+        JsonObject result = new JsonObject();
+        for (Map.Entry<String, ModelAPI.TemplateInfo> entry :
+                modelAPI.modelTemplates(modelId).entrySet()) {
+            JsonObject template = new JsonObject();
+            template.addProperty("Front", entry.getValue().getFront());
+            template.addProperty("Back", entry.getValue().getBack());
+            result.add(entry.getKey(), template);
+        }
+        return Parser.gson.toJson(result);
+    }
+
+    private String updateModelTemplates(JsonObject raw_json) throws Exception {
+        String modelName = Parser.getModelNameFromModelParam(raw_json);
+        Map<String, TemplateRequest> templates = Parser.getModelTemplates(raw_json);
+        if (templates == null || templates.isEmpty()) {
+            throw new Exception("updateModelTemplates: model.templates is required");
+        }
+
+        modelAPI.updateModelTemplates(requireModelId(modelName), templates);
+        return "null";
+    }
+
+    private String createModel(JsonObject raw_json) throws Exception {
+        String modelName = Parser.getModelNameFromParam(raw_json);
+        if (modelName == null || modelName.isEmpty()) {
+            throw new Exception("createModel: modelName is required");
+        }
+
+        long modelId = modelAPI.createModel(
+                modelName,
+                Parser.getInOrderFields(raw_json),
+                Parser.getCssParam(raw_json),
+                Parser.getIsCloze(raw_json),
+                Parser.getCreateModelTemplates(raw_json));
+        return Parser.gson.toJson(modelId);
+    }
+
+    private long requireModelId(String modelName) throws Exception {
+        if (modelName == null || modelName.isEmpty()) {
+            throw new Exception("model was not found: " + modelName);
+        }
+        try {
+            return modelAPI.getModelID(modelName, 0);
+        } catch (Exception e) {
+            throw new Exception("model was not found: " + modelName);
+        }
+    }
+
     private String findNotes(JsonObject raw_json) {
         return Parser.gson.toJson(integratedAPI.noteAPI.findNotes(Parser.getNoteQuery(raw_json)));
     }
@@ -249,23 +346,83 @@ public class AnkiAPIRouting {
         return Parser.gson.toJson(integratedAPI.noteAPI.notesInfo(noteIds));
     }
 
+    private String getTags() {
+        return Parser.gson.toJson(integratedAPI.noteAPI.getTags());
+    }
+
+    private String addTags(JsonObject raw_json) throws Exception {
+        ArrayList<Long> noteIds = Parser.getNoteIds(raw_json);
+        if (noteIds.isEmpty()) {
+            return "null";
+        }
+        integratedAPI.noteAPI.addTags(noteIds, Parser.getTagsString(raw_json));
+        return "null";
+    }
+
+    private String removeTags(JsonObject raw_json) throws Exception {
+        ArrayList<Long> noteIds = Parser.getNoteIds(raw_json);
+        if (noteIds.isEmpty()) {
+            return "null";
+        }
+        integratedAPI.noteAPI.removeTags(noteIds, Parser.getTagsString(raw_json));
+        return "null";
+    }
+
+    private String deleteNotes(JsonObject raw_json) throws Exception {
+        ArrayList<Long> noteIds = Parser.getNoteIds(raw_json);
+        if (noteIds.isEmpty()) {
+            return "null";
+        }
+        integratedAPI.noteAPI.deleteNotes(noteIds);
+        return "null";
+    }
+
+    private String deckStats(JsonObject raw_json) throws Exception {
+        String deckName = Parser.getDeckParam(raw_json);
+        if (deckName == null) {
+            throw new Exception("deckStats: deck is required");
+        }
+        return Parser.gson.toJson(deckAPI.deckStats(deckName));
+    }
+
+    private String createDeck(JsonObject raw_json) throws Exception {
+        String deckName = Parser.getDeckParam(raw_json);
+        if (deckName == null) {
+            throw new Exception("createDeck: deck is required");
+        }
+        return Parser.gson.toJson(deckAPI.addDeck(deckName));
+    }
+
     private String findCards(JsonObject raw_json) {
         return Parser.gson.toJson(integratedAPI.cardAPI.findCards(Parser.getNoteQuery(raw_json)));
     }
 
-    /**
-     * AnkiDroid does not expose real card IDs, so {@code notesInfo} reports an empty
-     * {@code cards} list and Yomitan only ever calls this with an empty list.
-     */
-    private String cardsInfo(JsonObject raw_json) {
-        return Parser.gson.toJson(new ArrayList<>());
+    private String cardsInfo(JsonObject raw_json) throws Exception {
+        return Parser.gson.toJson(integratedAPI.cardAPI.cardsInfo(Parser.getCardIds(raw_json)));
     }
 
     /**
      * AnkiConnect's {@code suspend} action, used by Yomitan's "Suspend new cards" setting.
-     * Card IDs are the synthesised IDs returned by {@link #findCards}.
+     * Card IDs are the real IDs returned by {@link #findCards}.
      */
     private String suspend(JsonObject raw_json) {
         return Parser.gson.toJson(integratedAPI.cardAPI.suspendCards(Parser.getCardIds(raw_json)));
+    }
+
+    private String areSuspended(JsonObject raw_json) {
+        return Parser.gson.toJson(integratedAPI.cardAPI.areSuspended(Parser.getCardIds(raw_json)));
+    }
+
+    private String changeDeck(JsonObject raw_json) throws Exception {
+        ArrayList<Long> cardIds = Parser.getCardIds(raw_json);
+        String deckName = Parser.getDeckParam(raw_json);
+        if (deckName == null) {
+            throw new Exception("changeDeck: deck is required");
+        }
+        if (cardIds.isEmpty()) {
+            return "null";
+        }
+        integratedAPI.cardAPI.changeDeck(cardIds, deckName);
+        return "null";
     }
 }

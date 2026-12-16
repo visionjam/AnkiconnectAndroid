@@ -40,7 +40,7 @@ public class IntegratedAPI {
         deckAPI = new DeckAPI(context);
         modelAPI = new ModelAPI(context);
         noteAPI = new NoteAPI(context);
-        cardAPI = new CardAPI(context, noteAPI);
+        cardAPI = new CardAPI(context, noteAPI, modelAPI, deckAPI);
         mediaAPI = new MediaAPI(context);
 
         api = new AddContentApi(context);

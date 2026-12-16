@@ -78,4 +78,63 @@ public class ParserTest {
                 + "{\"action\":\"version\"},{\"action\":\"deckNames\"}]}}");
         assertEquals(2, Parser.getMultiActions(request).size());
     }
+
+    @Test
+    public void readsModelCssAndNameForUpdate() {
+        JsonObject request = Parser.parse("{\"action\":\"updateModelStyling\",\"params\":{\"model\":"
+                + "{\"name\":\"Basic\",\"css\":\".card { color: red; }\"}}}");
+
+        assertEquals("Basic", Parser.getModelNameFromModelParam(request));
+        assertEquals(".card { color: red; }", Parser.getModelCss(request));
+    }
+
+    @Test
+    public void missingModelObjectYieldsNull() {
+        JsonObject request = Parser.parse("{\"action\":\"updateModelStyling\",\"params\":{}}");
+
+        assertEquals(null, Parser.getModelNameFromModelParam(request));
+        assertEquals(null, Parser.getModelCss(request));
+        assertEquals(null, Parser.getModelTemplates(request));
+    }
+
+    @Test
+    public void readsModelTemplates() {
+        JsonObject request = Parser.parse("{\"action\":\"updateModelTemplates\",\"params\":{\"model\":"
+                + "{\"name\":\"Basic\",\"templates\":{\"Card 1\":{\"Front\":\"Q\",\"Back\":\"A\"}}}}}");
+
+        Map<String, TemplateRequest> templates = Parser.getModelTemplates(request);
+        assertEquals("Q", templates.get("Card 1").getFront());
+        assertEquals("A", templates.get("Card 1").getBack());
+    }
+
+    @Test
+    public void readsTagsAsString() {
+        JsonObject request = Parser.parse("{\"action\":\"addTags\",\"params\":{\"notes\":[1],\"tags\":\"a b\"}}");
+        assertEquals("a b", Parser.getTagsString(request));
+    }
+
+    @Test
+    public void readsTagsAsArrayToo() {
+        JsonObject request = Parser.parse("{\"action\":\"addTags\",\"params\":{\"notes\":[1],\"tags\":[\"a\",\"b\"]}}");
+        assertEquals("a b", Parser.getTagsString(request));
+    }
+
+    @Test
+    public void readsDeckParam() {
+        JsonObject request = Parser.parse("{\"action\":\"deckStats\",\"params\":{\"deck\":\"Default\"}}");
+        assertEquals("Default", Parser.getDeckParam(request));
+    }
+
+    @Test
+    public void readsCreateModelParams() {
+        JsonObject request = Parser.parse("{\"action\":\"createModel\",\"params\":{"
+                + "\"modelName\":\"M\",\"inOrderFields\":[\"Front\",\"Back\"],\"css\":\".card{}\","
+                + "\"cardTemplates\":[{\"Name\":\"Card 1\",\"Front\":\"{{Front}}\",\"Back\":\"{{Back}}\"}]}}");
+
+        assertEquals("M", Parser.getModelNameFromParam(request));
+        assertEquals(List.of("Front", "Back"), Parser.getInOrderFields(request));
+        assertEquals(".card{}", Parser.getCssParam(request));
+        assertEquals(1, Parser.getCreateModelTemplates(request).size());
+        assertEquals("Card 1", Parser.getCreateModelTemplates(request).get(0).getName());
+    }
 }
