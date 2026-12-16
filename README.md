@@ -5,7 +5,8 @@
 > [KamWithK/AnkiconnectAndroid](https://github.com/KamWithK/AnkiconnectAndroid).
 > This build keeps Lolle's 18 actions, adds 13 more (tags, `deleteNotes`, model CSS/templates,
 > real-ID `findCards`/`cardsInfo`, `changeDeck`, `deckStats`, `areSuspended`, `createDeck`,
-> `createModel`), and ships a Simplified Chinese UI.
+> `createModel`), ships a Simplified Chinese UI, and as of **2.0.0** is a full **Kotlin +
+> Jetpack Compose Material 3** rewrite of the Java/XML codebase.
 
 Ankiconnect Android allows you to utilize the standard Anki mining workflow on Android devices like phones and eReaders.
 Create Anki cards using [Yomitan](https://yomitan.wiki/) on [Firefox Browser](https://play.google.com/store/apps/details?id=org.mozilla.firefox) and add them straight into your Anki deck!
@@ -23,6 +24,11 @@ It reimplements the core APIs used by Yomitan to work with [Ankidroid](https://g
 > `deckStats`, `areSuspended`, `createDeck`, `createModel`). See
 > [docs/api.md](./docs/api.md) for the action list and [docs/self-hosting.md](./docs/self-hosting.md)
 > for the signing and update setup.
+>
+> **2.0.0-vj.1** rewrites the app in Kotlin with a Material 3 (Compose) UI. The HTTP API, the 31
+> actions, the `8765` port, the `applicationId` and all preference keys are unchanged, so it is a
+> drop-in upgrade over 1.18.0-vj.2. The rewrite notes (toolchain quirks included) live in the
+> workspace document `重构记录-Ankiconnect-Kotlin-MD3.md`.
 
 ## Table of Contents
 - [Ankiconnect Android](#ankiconnect-android)

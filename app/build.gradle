@@ -1,16 +1,20 @@
 plugins {
     id 'com.android.application'
-    id 'com.diffplug.spotless' version '6.25.0'
+    // AGP 9 has built-in Kotlin (KGP 2.2.10 by default), so `org.jetbrains.kotlin.android` must
+    // NOT be applied. The Compose compiler plugin still has to be applied per module and must match
+    // the Kotlin version pinned in the root buildscript (2.4.21, because the AnkiDroid API artifact
+    // carries Kotlin 2.3 metadata that the 2.2 compiler cannot read).
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.4.21'
+    id 'com.diffplug.spotless' version '8.12.0'
 }
 
-// Formatting is enforced only for files changed since the upstream baseline, so the
-// existing codebase does not have to be reformatted all at once. Run `./gradlew spotlessApply`.
+// Formatting is enforced only for files changed since the upstream baseline, so the codebase does
+// not have to be reformatted all at once. Run `./gradlew spotlessApply`.
 spotless {
     ratchetFrom 'origin/master'
-    java {
-        target 'src/**/*.java'
-        palantirJavaFormat()
-        removeUnusedImports()
+    kotlin {
+        target 'src/**/*.kt'
+        ktlint('1.8.0')
         trimTrailingWhitespace()
         endWithNewline()
     }
@@ -40,17 +44,10 @@ android {
         applicationId "com.visionjam.ankiconnectandroid"
         minSdk 26
         targetSdk 37
-        versionCode (versionCodeOverride != null ? versionCodeOverride.toInteger() : 19)
-        versionName (versionNameOverride != null ? versionNameOverride : "1.18.0-vj.2")
+        versionCode (versionCodeOverride != null ? versionCodeOverride.toInteger() : 20)
+        versionName (versionNameOverride != null ? versionNameOverride : "2.0.0-vj.1")
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-
-        javaCompileOptions {
-            annotationProcessorOptions {
-                arguments += ["room.schemaLocation": "$projectDir/schemas".toString()]
-            }
-        }
-
     }
 
     signingConfigs {
@@ -83,6 +80,7 @@ android {
 
     buildFeatures {
         buildConfig = true
+        compose = true
     }
 
     testOptions {
@@ -95,7 +93,16 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+
     namespace = 'com.kamwithk.ankiconnectandroid'
+}
+
+// The AnkiDroid API artifact was published by a pre-release Kotlin compiler, so its declarations are
+// flagged as pre-release. The code only uses stable APIs; allow the compiler to consume it.
+kotlin {
+    compilerOptions {
+        freeCompilerArgs.add('-Xskip-prerelease-check')
+    }
 }
 
 // Robolectric accesses JDK internals (e.g. jdk.internal.access.SharedSecrets), which requires
@@ -114,10 +121,9 @@ tasks.withType(Test).configureEach {
 
 dependencies {
 
+    implementation 'androidx.core:core:1.19.1'
     implementation 'androidx.appcompat:appcompat:1.8.0'
-    implementation 'androidx.core:core:1.19.0'
     implementation 'com.google.android.material:material:1.14.0'
-    implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
     implementation 'com.google.code.gson:gson:2.14.0'
     implementation 'org.nanohttpd:nanohttpd:2.3.1'
     implementation 'org.nanohttpd:nanohttpd-nanolets:2.3.1'
@@ -125,16 +131,23 @@ dependencies {
     implementation 'org.jsoup:jsoup:1.23.2'
     implementation 'androidx.preference:preference:1.2.1'
 
-    def room_version = "2.8.5"
-    implementation "androidx.room:room-runtime:$room_version"
-    annotationProcessor "androidx.room:room-compiler:$room_version"
-
+    // Jetpack Compose / Material 3
+    // 2026.09.00 is the newest BOM whose artifacts still compile against android-37.0; newer
+    // Compose releases require the 37.1 platform, which is not installed in the local SDK.
+    implementation platform('androidx.compose:compose-bom:2026.09.00')
+    implementation 'androidx.activity:activity-compose:1.13.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.11.1'
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.ui:ui-graphics'
+    implementation 'androidx.compose.ui:ui-text'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-extended'
+    debugImplementation 'androidx.compose.ui:ui-tooling'
 
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'androidx.test:core:1.7.0'
     testImplementation 'androidx.test.ext:junit:1.3.0'
     testImplementation 'org.robolectric:robolectric:4.17'
-
-    androidTestImplementation 'androidx.test.ext:junit:1.3.0'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'
 }

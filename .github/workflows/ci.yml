@@ -29,6 +29,11 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
+      - name: Install SDK platform 37
+        run: |
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-37.0" "build-tools;37.0.0"
+
       - name: Check formatting
         run: ./gradlew --no-daemon spotlessCheck
 

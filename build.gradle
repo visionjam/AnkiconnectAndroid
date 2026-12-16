@@ -6,6 +6,9 @@ buildscript {
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:9.4.0'
+        // AGP 9 ships built-in Kotlin (2.2.10 by default). The AnkiDroid API artifact is compiled
+        // with a newer Kotlin metadata version, so pin a newer KGP (>= 2.2.10 is supported).
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21'
 
         // NOTE: Do not place your application dependencies here; they belong
         // in the individual module build.gradle files

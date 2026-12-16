@@ -13,3 +13,10 @@ indent_size = 2
 
 [*.md]
 trim_trailing_whitespace = false
+
+[*.{kt,kts}]
+# The Java-era package names (`ankidroid_api`, `request_parsers`) are kept so the Kotlin rewrite
+# stays a drop-in replacement; renaming them would churn every import for no functional gain.
+ktlint_standard_package-name = disabled
+# Compose convention is PascalCase for @Composable functions.
+ktlint_function_naming_ignore_when_annotated_with = Composable

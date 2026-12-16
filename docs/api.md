@@ -2,6 +2,9 @@
 
 All actions here work exactly the same as [Anki-Connect](https://git.sr.ht/~foosoft/anki-connect#supported-actions) unless specified otherwise.
 
+> Applies to the personal build **2.0.0-vj.1** (Kotlin + Compose Material 3 rewrite). The action
+> set, parameter shapes and JSON envelopes are unchanged from 1.18.0-vj.2.
+
 All calls support the version `<= 4` and `> 4` format.
 Versions `<= 4` returns the plain result on success (with no JSON object wrapping said result).
 However, versions `> 4` returns a JSON of the following format on success:

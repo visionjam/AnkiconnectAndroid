@@ -1,23 +1,9 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Theme.AnkiconnectAndroid" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <!-- Primary brand color. -->
-        <item name="colorPrimary">@color/purple_500</item>
-        <item name="colorPrimaryVariant">@color/purple_700</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <!-- Secondary brand color. -->
-        <item name="colorSecondary">@color/teal_200</item>
-        <item name="colorSecondaryVariant">@color/teal_700</item>
-        <item name="colorOnSecondary">@color/black</item>
-        <!-- Status bar color. -->
-        <item name="android:statusBarColor" tools:targetApi="l">?attr/colorPrimaryVariant</item>
-        <!-- Customize your theme here. -->
-
-    </style>
-    <style name="MyToolbar">
-        <item name="titleTextColor">@color/white</item>
-        <!-- trying to change the back button on light mode to black: neither work??? -->
-        <!--item name="colorControlNormal">@color/white</item>-->
-        <!--android:homeAsUpIndicator="@drawable/ic_baseline_arrow_back_24"-->
+    <!-- Compose owns all in-app styling (Material 3); the XML theme only needs to be an
+         edge-to-edge-friendly, action-bar-less Material 3 shell. -->
+    <style name="Theme.AnkiconnectAndroid" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">?attr/colorSurface</item>
+        <item name="android:statusBarColor" tools:targetApi="l">@android:color/transparent</item>
+        <item name="android:navigationBarColor" tools:targetApi="l">@android:color/transparent</item>
     </style>
 </resources>
