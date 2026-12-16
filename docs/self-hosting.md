@@ -1,6 +1,8 @@
 # Self-hosting this fork
 
-This repository is a personal vendor fork of
+This repository is a personal build forked from
+[Lolle2000la/AnkiconnectAndroid](https://github.com/Lolle2000la/AnkiconnectAndroid) (v1.17.5),
+which is itself a fork of
 [KamWithK/AnkiconnectAndroid](https://github.com/KamWithK/AnkiconnectAndroid).
 It uses a distinct `applicationId` (`com.visionjam.ankiconnectandroid`) so it
 can be installed and updated independently of both upstream and Lolle's package.

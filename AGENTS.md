@@ -1,7 +1,9 @@
 # AGENTS.md
 
-Personal vendor fork of [KamWithK/AnkiconnectAndroid](https://github.com/KamWithK/AnkiconnectAndroid)
-(upstream is effectively unmaintained). Remote: `Lolle2000la/AnkiconnectAndroid`.
+Personal build forked from [Lolle2000la/AnkiconnectAndroid](https://github.com/Lolle2000la/AnkiconnectAndroid)
+(v1.17.5), which is itself a fork of
+[KamWithK/AnkiconnectAndroid](https://github.com/KamWithK/AnkiconnectAndroid).
+Remotes: `origin` = Lolle's repo, `mine` = `visionjam/AnkiconnectAndroid`.
 
 ## Identity (easy to get wrong)
 - **`applicationId` is `com.visionjam.ankiconnectandroid` (personal build), but the Java
