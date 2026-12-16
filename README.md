@@ -3,7 +3,7 @@
 > **Forked from [Lolle2000la/AnkiconnectAndroid](https://github.com/Lolle2000la/AnkiconnectAndroid)**
 > (v1.17.5), which itself is a fork of
 > [KamWithK/AnkiconnectAndroid](https://github.com/KamWithK/AnkiconnectAndroid).
-> This build keeps Lolle's 18 actions, adds 12 more (tags, `deleteNotes`, model CSS/templates,
+> This build keeps Lolle's 18 actions, adds 13 more (tags, `deleteNotes`, model CSS/templates,
 > real-ID `findCards`/`cardsInfo`, `changeDeck`, `deckStats`, `areSuspended`, `createDeck`,
 > `createModel`), and ships a Simplified Chinese UI.
 
@@ -18,7 +18,7 @@ It reimplements the core APIs used by Yomitan to work with [Ankidroid](https://g
 
 > **Note:** This is a personal build of Lolle's fork. It installs under
 > its own `applicationId` (`com.visionjam.ankiconnectandroid`) so it can coexist with both
-> upstream and Lolle's package, and it adds 12 actions on top of Lolle v1.17.5 (tags,
+> upstream and Lolle's package, and it adds 13 actions on top of Lolle v1.17.5 (tags,
 > `deleteNotes`, model CSS/templates, real-ID `findCards`/`cardsInfo`, `changeDeck`,
 > `deckStats`, `areSuspended`, `createDeck`, `createModel`). See
 > [docs/api.md](./docs/api.md) for the action list and [docs/self-hosting.md](./docs/self-hosting.md)
