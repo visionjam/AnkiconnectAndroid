@@ -9,11 +9,14 @@ Forvo and local audio are now supported!
 Ankiconnect Android is a from scratch unofficial reimplementation of the [desktop Ankiconnect extension](https://github.com/FooSoft/anki-connect), [desktop Forvo Server extension](https://github.com/jamesnicolas/yomichan-forvo-server) and [desktop Local Audio Server for Yomitan](https://github.com/themoeway/local-audio-yomichan).
 It reimplements the core APIs used by Yomitan to work with [Ankidroid](https://github.com/ankidroid/Anki-Android/).
 
-> **Note:** This is a personal vendor fork of the original
-> [KamWithK/AnkiconnectAndroid](https://github.com/KamWithK/AnkiconnectAndroid),
-> which is no longer actively developed. It installs under a distinct
-> `applicationId` (`com.lolle2000la.ankiconnectandroid`) and is distributed via
-> this repository's GitHub Releases. See [docs/self-hosting.md](./docs/self-hosting.md)
+> **Note:** This is a personal build derived from
+> [KamWithK/AnkiconnectAndroid](https://github.com/KamWithK/AnkiconnectAndroid) via
+> [Lolle2000la's fork](https://github.com/Lolle2000la/AnkiconnectAndroid). It installs under
+> its own `applicationId` (`com.visionjam.ankiconnectandroid`) so it can coexist with both
+> upstream and Lolle's package, and it adds 12 actions on top of Lolle v1.17.5 (tags,
+> `deleteNotes`, model CSS/templates, real-ID `findCards`/`cardsInfo`, `changeDeck`,
+> `deckStats`, `areSuspended`, `createDeck`, `createModel`). See
+> [docs/api.md](./docs/api.md) for the action list and [docs/self-hosting.md](./docs/self-hosting.md)
 > for the signing and update setup.
 
 ## Table of Contents
@@ -156,11 +159,11 @@ can be found within the above link.
 
     * Locate AnkiConnect Android's data folder:
         ```
-        /storage/emulated/0/Android/data/com.lolle2000la.ankiconnectandroid/files/
+        /storage/emulated/0/Android/data/com.visionjam.ankiconnectandroid/files/
         ```
     * Copy `android.db` there with adb:
         ```
-        adb push android.db /storage/emulated/0/Android/data/com.lolle2000la.ankiconnectandroid/files/android.db
+        adb push android.db /storage/emulated/0/Android/data/com.visionjam.ankiconnectandroid/files/android.db
         ```
     * Do NOT copy the entire `user_files` folder. If you previously had an `android.db`, delete `android.db-shm` and `android.db-wal` first.
     * The location is fixed; there is no setting to point the app elsewhere. Use the in-app import for everything except this manual fallback.

@@ -91,7 +91,13 @@ public class CardAPI {
         ArrayList<Long> noteIds = new ArrayList<>();
         List<CardRow> rows = new ArrayList<>();
         for (long cardId : cardIds) {
-            CardRow row = readCardRow(cardId);
+            CardRow row;
+            try {
+                row = readCardRow(cardId);
+            } catch (IllegalArgumentException e) {
+                // AnkiDroid throws for an unknown card id; AnkiConnect only reports cards that exist.
+                row = null;
+            }
             if (row != null) {
                 rows.add(row);
                 noteIds.add(row.noteId);

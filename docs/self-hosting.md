@@ -2,8 +2,8 @@
 
 This repository is a personal vendor fork of
 [KamWithK/AnkiconnectAndroid](https://github.com/KamWithK/AnkiconnectAndroid).
-It uses a distinct `applicationId` (`com.lolle2000la.ankiconnectandroid`) so it
-can be installed and updated independently of the upstream app.
+It uses a distinct `applicationId` (`com.visionjam.ankiconnectandroid`) so it
+can be installed and updated independently of both upstream and Lolle's package.
 
 Updates are delivered through **GitHub Releases**, consumed by
 [Obtainium](https://github.com/ImranR98/Obtainium). A signed, self-hosted
@@ -103,7 +103,7 @@ sign of a problem with the build. If Play Protect blocks installation:
 - Obtainium and `adb install` usually bypass the interactive warning.
 
 The app is signed with your own release key and has its own package name
-(`com.lolle2000la.ankiconnectandroid`), independent of upstream.
+(`com.visionjam.ankiconnectandroid`), independent of upstream and Lolle.
 
 ## Starting the service from ADB (or another app)
 
@@ -112,7 +112,7 @@ component is the application ID plus the Java package of the class:
 
 ```bash
 adb shell am start-foreground-service \
-  com.lolle2000la.ankiconnectandroid/com.kamwithk.ankiconnectandroid.Service
+  com.visionjam.ankiconnectandroid/com.kamwithk.ankiconnectandroid.Service
 adb forward tcp:8765 tcp:8765
 curl 'http://localhost:8765/?action=version'
 ```
@@ -121,7 +121,7 @@ Stopping it:
 
 ```bash
 adb shell am stop-service \
-  com.lolle2000la.ankiconnectandroid/com.kamwithk.ankiconnectandroid.Service
+  com.visionjam.ankiconnectandroid/com.kamwithk.ankiconnectandroid.Service
 ```
 
 Because the foreground service is also started from `BOOT_COMPLETED`, the same
